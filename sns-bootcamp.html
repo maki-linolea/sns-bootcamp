@@ -420,7 +420,12 @@ footer{text-align:center;padding:20px;font-size:12px;color:var(--sub);}
 
 <script>
 const AVATARS=['🌊','🐚','🪸','🐠','🐋','🦭','🌺','🍋','🫧','🌙','✨','🪐','🦩','🌴','🍃','🫐','🍓','🥥','🌮','🎸','🎹','🎀','💫','🦋'];
-const TODAY=15;
+// 5月1日スタートで経過日数を自動計算
+var startDate = new Date('2026-05-01');
+var nowDate = new Date();
+var diffTime = nowDate - startDate;
+var diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+const TODAY = Math.max(1, Math.min(diffDays, 31));
 const ADMIN_PW='maki2025';
 
 var state={
