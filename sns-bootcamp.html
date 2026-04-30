@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNS Boot Camp</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ocean:#38BDF8;--deep:#0EA5E9;--navy:#0369A1;--dark:#0C4A6E;
+  --foam:#F0F9FF;--mist:#E0F2FE;--text:#0C4A6E;--sub:#64B5D9;
+  --grad:linear-gradient(135deg,#BAE6FD 0%,#7DD3FC 40%,#38BDF8 100%);
+  --grad-btn:linear-gradient(135deg,#38BDF8,#0EA5E9);
+  --shadow:0 4px 24px rgba(14,165,233,0.13);
+  --shadow-lg:0 8px 40px rgba(14,165,233,0.22);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--foam);color:var(--text);min-height:100vh;}
+.page{display:none;}.page.active{display:block;}
+
+/* HERO */
+.hero{background:var(--grad);padding:56px 24px 64px;text-align:center;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);width:120%;height:60px;background:#F0F9FF;border-radius:50% 50% 0 0/100% 100% 0 0;}
+.hero-icon{width:72px;height:72px;background:white;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:var(--shadow-lg);}
+.hero-label{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:3px;color:var(--navy);font-weight:600;margin-bottom:14px;text-transform:uppercase;}
+.hero h1{font-size:27px;font-weight:900;color:var(--dark);line-height:1.35;margin-bottom:14px;}
+.hero-sub{font-size:13px;color:var(--navy);line-height:1.9;margin-bottom:0;}
+
+/* HERO ANIM */
+@keyframes heroPop{from{opacity:0;transform:scale(0.6)}to{opacity:1;transform:scale(1)}}
+@keyframes heroFadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroFadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero-icon{animation:heroPop .6s cubic-bezier(.34,1.56,.64,1) .1s both;}
+.hero-label{animation:heroFadeDown .5s ease .35s both;}
+.hero h1{animation:heroFadeUp .6s ease .45s both;}
+.hero-sub{animation:heroFadeUp .6s ease .6s both;}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(44px);transition:opacity .65s ease,transform .65s ease;}
+.reveal.from-left{transform:translateX(-44px);}
+.reveal.from-right{transform:translateX(44px);}
+.reveal.visible{opacity:1!important;transform:translate(0,0)!important;}
+.feat-card.reveal:nth-child(1){transition-delay:0s;}
+.feat-card.reveal:nth-child(2){transition-delay:.12s;}
+.feat-card.reveal:nth-child(3){transition-delay:.24s;}
+.rule-card.reveal:nth-child(1){transition-delay:0s;}
+.rule-card.reveal:nth-child(2){transition-delay:.1s;}
+.rule-card.reveal:nth-child(3){transition-delay:.2s;}
+.rule-card.reveal:nth-child(4){transition-delay:.3s;}
+.feat-list li{opacity:0;transform:translateX(-22px);transition:opacity .4s ease,transform .4s ease;}
+.feat-list li.li-visible{opacity:1;transform:translateX(0);}
+.feat-list li:nth-child(1){transition-delay:.05s;}
+.feat-list li:nth-child(2){transition-delay:.15s;}
+.feat-list li:nth-child(3){transition-delay:.25s;}
+@keyframes numPop{from{opacity:0;transform:scale(.4) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.sec-num{opacity:0;}
+.sec-num.num-visible{animation:numPop .55s cubic-bezier(.34,1.56,.64,1) both;}
+
+/* LANDING */
+.btn-primary{display:inline-block;background:var(--grad-btn);color:white;font-size:15px;font-weight:700;padding:15px 44px;border-radius:50px;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(14,165,233,0.38);transition:transform .2s,box-shadow .2s;font-family:'Noto Sans JP',sans-serif;}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-full{width:100%;padding:17px;border-radius:16px;margin-top:6px;font-size:16px;}
+.land-features{padding:60px 20px 20px;}
+.feat-card{background:white;border-radius:20px;padding:26px 22px;margin-bottom:14px;box-shadow:var(--shadow);text-align:center;}
+.feat-emoji{font-size:34px;margin-bottom:10px;display:block;}
+.feat-title{font-size:15px;font-weight:700;margin-bottom:6px;}
+.feat-desc{font-size:13px;color:var(--sub);line-height:1.7;}
+.sec-num{font-family:'DM Sans',sans-serif;font-size:50px;font-weight:700;color:var(--ocean);line-height:1;margin-bottom:8px;}
+.sec-block{padding:36px 20px;}
+.sec-block h2{font-size:21px;font-weight:900;margin-bottom:14px;line-height:1.4;}
+.feat-list{list-style:none;margin-bottom:22px;}
+.feat-list li{font-size:13px;padding:8px 0;border-bottom:1px solid var(--mist);display:flex;align-items:flex-start;gap:10px;}
+.feat-list li::before{content:'—';color:var(--ocean);font-weight:700;flex-shrink:0;}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px;}
+.rule-card{background:white;border-radius:16px;padding:20px 14px;text-align:center;box-shadow:var(--shadow);}
+.rule-emoji{font-size:26px;margin-bottom:8px;display:block;}
+.rule-lbl{font-size:12px;color:var(--ocean);font-weight:700;margin-bottom:5px;}
+.rule-txt{font-size:12px;color:var(--text);line-height:1.6;}
+.cta-sec{background:linear-gradient(135deg,#E0F2FE,#BAE6FD);border-radius:24px;margin:20px;padding:38px 22px;text-align:center;}
+.cta-lbl{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:3px;color:var(--navy);font-weight:600;margin-bottom:10px;text-transform:uppercase;}
+.cta-sec h2{font-size:23px;font-weight:900;margin-bottom:10px;}
+.cta-sec p{font-size:13px;color:var(--navy);line-height:1.8;margin-bottom:26px;}
+footer{text-align:center;padding:20px;font-size:12px;color:var(--sub);}
+
+/* REGISTER */
+#page-register{min-height:100vh;padding:40px 20px 60px;}
+.reg-head{text-align:center;margin-bottom:28px;}
+.reg-head p{font-size:13px;color:var(--ocean);font-weight:600;margin-bottom:8px;}
+.reg-head h2{font-size:22px;font-weight:900;}
+.form-card{background:white;border-radius:20px;padding:26px 20px;box-shadow:var(--shadow);}
+.form-group{margin-bottom:20px;}
+.form-label{font-size:13px;font-weight:700;margin-bottom:7px;display:block;}
+.form-input{width:100%;padding:13px 15px;border:2px solid var(--mist);border-radius:12px;font-size:15px;font-family:'Noto Sans JP',sans-serif;outline:none;transition:border-color .2s;background:var(--foam);}
+.form-input:focus{border-color:var(--ocean);background:white;}
+.form-hint{font-size:11px;color:var(--sub);margin-top:4px;}
+.avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:8px;}
+.avatar-btn{aspect-ratio:1;border-radius:11px;background:var(--foam);border:2px solid transparent;font-size:21px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.avatar-btn.selected{border-color:var(--ocean);background:var(--mist);}
+
+/* APP */
+.app-header{background:white;padding:12px 14px 10px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--mist);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(14,165,233,0.08);}
+.app-logo{width:34px;height:34px;background:var(--dark);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.app-header-left{display:flex;align-items:center;gap:9px;}
+.app-title{font-size:13px;font-weight:700;color:var(--dark);line-height:1.2;}
+.app-subtitle{font-size:11px;color:var(--ocean);font-weight:600;}
+.app-header-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+.today-badge{background:var(--grad-btn);color:white;border-radius:11px;padding:5px 10px;text-align:center;font-weight:700;font-size:10px;white-space:nowrap;box-shadow:var(--shadow);}
+.today-badge .big{font-size:15px;font-family:'DM Sans',sans-serif;}
+.user-chip{background:var(--foam);border:1.5px solid var(--mist);border-radius:20px;padding:4px 10px 4px 7px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;}
+
+/* TABS */
+.tab-bar{display:flex;gap:7px;padding:10px 14px;overflow-x:auto;background:white;border-bottom:1px solid var(--mist);scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{flex-shrink:0;padding:6px 14px;border-radius:50px;border:1.5px solid var(--mist);background:white;font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans JP',sans-serif;color:var(--sub);transition:all .2s;}
+.tab-btn.active{background:var(--dark);color:white;border-color:var(--dark);}
+.tab-content{display:none;padding-bottom:90px;}
+.tab-content.active{display:block;}
+
+/* TIMELINE */
+.empty-state{text-align:center;padding:70px 24px 40px;}
+.empty-icon{font-size:46px;margin-bottom:14px;}
+.empty-state h3{font-size:17px;font-weight:700;margin-bottom:8px;}
+.empty-state p{font-size:13px;color:var(--sub);line-height:1.7;}
+.timeline-post{background:white;border-radius:16px;margin:10px 14px;padding:14px;box-shadow:var(--shadow);}
+.post-header{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.post-avatar{font-size:22px;}
+.post-name{font-size:13px;font-weight:700;}
+.post-meta{font-size:11px;color:var(--sub);}
+.post-done-badge{background:#DCFCE7;color:#15803D;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+.post-url{background:var(--foam);border-radius:9px;padding:9px 11px;font-size:11px;color:var(--navy);margin-bottom:7px;display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;cursor:pointer;}
+.post-url:hover{background:var(--mist);}
+.post-comment{font-size:13px;color:var(--text);margin-bottom:9px;line-height:1.6;}
+.post-reactions{display:flex;gap:7px;}
+.react-btn{display:flex;align-items:center;gap:3px;background:var(--foam);border:1.5px solid var(--mist);border-radius:20px;padding:4px 9px;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;color:var(--text);}
+.react-btn.reacted{background:var(--mist);border-color:var(--ocean);}
+
+/* MOSAIC */
+.mosaic-wrap{padding:12px 12px 0;}
+.mosaic-summary{background:white;border-radius:15px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);font-size:13px;font-weight:600;}
+.mosaic-legend{display:flex;gap:9px;flex-wrap:wrap;font-size:10px;color:var(--sub);margin-top:7px;}
+.leg{display:flex;align-items:center;gap:3px;}
+.leg-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+.mosaic-table-wrap{background:white;border-radius:15px;padding:12px 10px;box-shadow:var(--shadow);overflow-x:auto;}
+.mosaic-table{border-collapse:collapse;}
+.mosaic-table td{padding:1px 1.5px;}
+.m-name{font-size:10px;font-weight:700;padding-right:5px!important;white-space:nowrap;}
+.m-avatar-cell{font-size:13px;padding-right:3px!important;}
+.m-cell{width:14px;height:14px;border-radius:3px;background:#F1F5F9;}
+.m-cell.c1{background:#BAE6FD;}.m-cell.c3{background:#7DD3FC;}.m-cell.c7{background:#38BDF8;}.m-cell.c14{background:#0EA5E9;}
+.m-cell.c-gold{background:linear-gradient(135deg,#FCD34D,#F59E0B);}
+.m-cell.today-cell{box-shadow:0 0 0 1.5px var(--deep);}
+.m-cell.future{background:#F8FAFC;opacity:.35;}
+.date-hdr{font-size:8px;color:var(--sub);text-align:center;padding:0 1px 3px!important;}
+
+/* ARCHIVE */
+.archive-wrap{padding:12px;}
+.archive-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.arc-card{border-radius:15px;padding:18px 14px;text-align:center;}
+.arc-card.pink{background:linear-gradient(135deg,#FFF1F2,#FFE4E6);}
+.arc-card.blue{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);}
+.arc-card.green{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);}
+.arc-card.amber{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);}
+.arc-num{font-family:'DM Sans',sans-serif;font-size:36px;font-weight:700;color:var(--dark);}
+.arc-lbl{font-size:11px;color:var(--sub);margin-top:3px;}
+.ranking-sec{background:white;border-radius:15px;padding:14px;box-shadow:var(--shadow);}
+.ranking-title{font-size:14px;font-weight:700;margin-bottom:10px;}
+.rank-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--mist);}
+.rank-row:last-child{border-bottom:none;}
+.rank-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.rank-1{background:#FCD34D;color:#92400E;}.rank-2{background:#D1D5DB;color:#374151;}.rank-3{background:#D97706;color:white;}.rank-n{background:#F1F5F9;color:var(--sub);}
+.rank-avatar{font-size:20px;flex-shrink:0;}
+.rank-name{flex:1;font-size:13px;font-weight:700;}
+.rank-count{font-family:'DM Sans',sans-serif;font-size:19px;font-weight:700;color:var(--deep);}
+
+/* FAB */
+.fab{position:fixed;bottom:22px;right:18px;background:var(--grad-btn);color:white;border:none;border-radius:28px;padding:13px 20px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;box-shadow:0 4px 20px rgba(14,165,233,0.45);font-family:'Noto Sans JP',sans-serif;transition:transform .2s;z-index:60;}
+.fab.done{background:linear-gradient(135deg,#4ADE80,#22C55E);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(12,74,110,0.45);z-index:80;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:white;border-radius:24px 24px 0 0;padding:26px 20px 38px;width:100%;max-width:480px;animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:18px;text-align:center;}
+
+/* ADMIN LOGIN */
+.admin-login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;}
+
+/* ADMIN */
+.admin-hdr{background:linear-gradient(135deg,#0C4A6E,#0369A1);padding:20px;color:white;}
+.admin-hdr h2{font-size:18px;font-weight:700;}
+.admin-hdr p{font-size:12px;opacity:.7;margin-top:3px;}
+.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;}
+.admin-stat{background:white;border-radius:12px;padding:13px 9px;text-align:center;box-shadow:var(--shadow);}
+.admin-stat-n{font-family:'DM Sans',sans-serif;font-size:24px;font-weight:700;color:var(--deep);}
+.admin-stat-l{font-size:10px;color:var(--sub);margin-top:1px;}
+.member-list{padding:0 14px;}
+.member-row{background:white;border-radius:14px;padding:13px;margin-bottom:8px;box-shadow:var(--shadow);display:flex;align-items:center;gap:9px;}
+.m-rank{font-size:13px;font-weight:700;color:var(--sub);width:18px;text-align:center;flex-shrink:0;}
+.m-av{font-size:24px;flex-shrink:0;}
+.m-info{flex:1;min-width:0;}
+.m-nm{font-size:13px;font-weight:700;}
+.m-hd{font-size:11px;color:var(--sub);}
+.m-bar-wrap{height:5px;background:var(--mist);border-radius:3px;margin-top:5px;overflow:hidden;}
+.m-bar{height:100%;border-radius:3px;background:var(--grad-btn);}
+.m-mini{display:flex;gap:2px;flex-wrap:wrap;margin-top:5px;}
+.m-mini-t{width:7px;height:7px;border-radius:1px;background:var(--mist);}
+.m-mini-t.on{background:var(--ocean);}
+.m-prog{text-align:right;flex-shrink:0;}
+.m-prog-n{font-family:'DM Sans',sans-serif;font-size:19px;font-weight:700;color:var(--deep);}
+.m-prog-l{font-size:10px;color:var(--sub);}
+.admin-nav{display:flex;justify-content:center;padding:14px 0 40px;}
+.admin-back{background:var(--grad-btn);color:white;border:none;border-radius:20px;padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans JP',sans-serif;}
+.sec-title{font-size:14px;font-weight:700;padding:12px 14px 6px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--dark);color:white;padding:10px 20px;border-radius:50px;font-size:13px;font-weight:600;z-index:200;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="page-landing" class="page active">
+  <div class="hero">
+    <div class="hero-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="46" height="46">
+        <path d="M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.036l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.229c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.14-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.899-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.352-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.206 17.11 97.015 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 9.988 15.93 12.737 26.283l16.912-4.516c-3.36-12.653-8.668-23.388-15.876-32.052C147.036 10.812 125.202 1.205 97.144 1h-.29c-28.006.205-49.593 9.83-64.162 28.619C20.116 44.413 13.532 66.22 13.304 96v.027c.228 29.772 6.812 51.574 19.288 66.464C47.051 181.18 68.638 190.795 96.855 191h.29c25.023-.173 42.687-6.713 57.157-21.168 18.171-18.115 17.612-40.894 11.581-54.948-4.394-10.245-12.834-18.479-24.346-23.896zM98.089 126.87c-9.299.508-18.906-3.318-19.396-11.113-.367-5.98 3.619-12.642 21.636-13.678 1.899-.109 3.764-.159 5.601-.151 5.357.028 10.415.527 15.063 1.46-1.713 21.448-14.021 22.964-22.904 23.482z"/>
+      </svg>
+    </div>
+    <p class="hero-label">SNS BOOT CAMP</p>
+    <h1>毎日発信し続ける、<br>1ヶ月のチャレンジ。</h1>
+    <p class="hero-sub">「毎日諦めずに発信する」「PDCAを回す」「とにかく楽しむ」<br>仲間と一緒にSNS発信を習慣化しよう。</p>
+  </div>
+
+  <div class="land-features">
+    <div class="feat-card reveal"><span class="feat-emoji">🔥</span><div class="feat-title">毎日継続</div><div class="feat-desc">1日1投稿。諦めず発信し続ける。</div></div>
+    <div class="feat-card reveal"><span class="feat-emoji">💡</span><div class="feat-title">気づきをシェア</div><div class="feat-desc">投稿で得た発見を仲間と共有しよう。</div></div>
+    <div class="feat-card reveal"><span class="feat-emoji">📊</span><div class="feat-title">成長が見える</div><div class="feat-desc">モザイクで積み上げを可視化。続けるほど輝く。</div></div>
+  </div>
+
+  <div class="sec-block reveal from-left">
+    <div class="sec-num">01</div>
+    <h2>毎日の投稿を、<br>仲間とシェア</h2>
+    <ul class="feat-list">
+      <li>1タップで「今日の投稿」を完了報告</li>
+      <li>仲間の進捗がタイムラインで分かる</li>
+      <li>🔥💪👀⭐ の4種のリアクションで応援</li>
+    </ul>
+  </div>
+
+  <div class="sec-block reveal from-right" style="background:white;border-radius:24px;margin:0 16px 20px;">
+    <div class="sec-num">02</div>
+    <h2>「モザイク」で<br>積み上げを可視化</h2>
+    <ul class="feat-list">
+      <li>毎日のタイルがカラフルに埋まっていく</li>
+      <li>連続日数が伸びるほど色が濃く輝きが増す</li>
+      <li>14日連続でゴールドの輝き</li>
+    </ul>
+  </div>
+
+  <div class="sec-block reveal from-left">
+    <div class="sec-num">03</div>
+    <h2>記録が資産として残る</h2>
+    <ul class="feat-list">
+      <li>投稿数・連続記録のランキング</li>
+      <li>全員の進捗が一覧で確認可能</li>
+      <li>1ヶ月後に振り返れる達成記録</li>
+    </ul>
+  </div>
+
+  <p class="reveal" style="text-align:center;font-size:21px;font-weight:900;padding:16px 0 6px;">ルール</p>
+  <div class="rules-grid">
+    <div class="rule-card reveal"><span class="rule-emoji">📅</span><div class="rule-lbl">期間</div><div class="rule-txt">5月1日〜5月31日（1ヶ月間）</div></div>
+    <div class="rule-card reveal"><span class="rule-emoji">⏰</span><div class="rule-lbl">報告タイミング</div><div class="rule-txt">投稿した日 or 翌日まで</div></div>
+    <div class="rule-card reveal"><span class="rule-emoji">📝</span><div class="rule-lbl">報告内容</div><div class="rule-txt">投稿URL＋一言コメント</div></div>
+    <div class="rule-card reveal"><span class="rule-emoji">🤝</span><div class="rule-lbl">リアクション</div><div class="rule-txt">仲間の投稿に🔥💪👀⭐で反応</div></div>
+  </div>
+
+  <div class="cta-sec reveal">
+    <p class="cta-lbl">READY?</p>
+    <h2>この1ヶ月で、<br>発信が習慣になる。</h2>
+    <p>1ヶ月後、自分の積み上げたモザイクを見たとき、<br>「やってよかった」って思える時間にしよう。</p>
+    <button class="btn-primary" onclick="goTo('register')">参加する</button>
+  </div>
+  <footer>
+    SNS Boot Camp · 主催: Maki<br>
+    <span onclick="goTo('admin-login')" style="font-size:11px;color:var(--sub);cursor:pointer;text-decoration:underline;opacity:0.6;">🛠 管理画面</span>
+  </footer>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+  <div style="padding:40px 20px 60px;">
+    <div class="reg-head"><p>— 参加するには名前を入れるだけ —</p><h2>🌊 参加登録</h2></div>
+    <div class="form-card">
+      <div class="form-group"><label class="form-label">表示名（みんなに見える名前）</label><input type="text" id="input-name" class="form-input" placeholder="例：まき"></div>
+      <div class="form-group"><label class="form-label">Threadsのユーザー名（任意・@は不要）</label><input type="text" id="input-threads" class="form-input" placeholder="例：maki_threads"><p class="form-hint">後から変更できます</p></div>
+      <div class="form-group"><label class="form-label">アバター絵文字</label><div class="avatar-grid" id="avatar-grid"></div></div>
+      <button class="btn-primary btn-full" onclick="doRegister()">🌊 参加する</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="page-app" class="page">
+  <div class="app-header">
+    <div class="app-header-left">
+      <div class="app-logo">🌊</div>
+      <div><div class="app-title">5月 SNS Boot Camp</div><div class="app-subtitle">5月1日スタート</div></div>
+    </div>
+    <div class="app-header-right">
+      <div class="today-badge"><span class="big" id="hdr-today-count">0</span>件 / <span id="hdr-member-count">0</span>人<br>今日の投稿</div>
+      <div class="user-chip" id="user-chip"><span id="chip-avatar">🌊</span><span id="chip-name">まき</span></div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('timeline',this)">タイムライン</button>
+    <button class="tab-btn" onclick="switchTab('mosaic',this)">モザイク</button>
+    <button class="tab-btn" onclick="switchTab('highlight',this)">ハイライト</button>
+    <button class="tab-btn" onclick="switchTab('archive',this)">アーカイブ</button>
+  </div>
+  <div class="tab-content active" id="tab-timeline"><div id="timeline-posts"></div></div>
+  <div class="tab-content" id="tab-mosaic">
+    <div class="mosaic-wrap">
+      <div class="mosaic-summary"><span id="mosaic-summary-text">👥 — × 📅 31日 = 🎨 — ピース</span>
+        <div class="mosaic-legend">
+          <span class="leg"><span class="leg-dot" style="background:#F1F5F9"></span>未</span>
+          <span class="leg"><span class="leg-dot" style="background:#BAE6FD"></span>1日</span>
+          <span class="leg"><span class="leg-dot" style="background:#7DD3FC"></span>3日+</span>
+          <span class="leg"><span class="leg-dot" style="background:#38BDF8"></span>7日+</span>
+          <span class="leg"><span class="leg-dot" style="background:#0EA5E9"></span>14日+</span>
+          <span class="leg"><span class="leg-dot" style="background:linear-gradient(135deg,#FCD34D,#F59E0B)"></span>Gold</span>
+        </div>
+      </div>
+      <div class="mosaic-table-wrap"><table class="mosaic-table" id="mosaic-table"></table></div>
+    </div>
+  </div>
+  <div class="tab-content" id="tab-highlight">
+    <div class="empty-state"><div class="empty-icon">✨</div><h3>ハイライトはまだありません</h3><p>投稿が蓄積されると表示されます</p></div>
+  </div>
+  <div class="tab-content" id="tab-archive">
+    <div class="archive-wrap">
+      <div class="archive-stats">
+        <div class="arc-card pink"><div class="arc-num" id="arc-streak">0</div><div class="arc-lbl">🔥 連続中（日）</div></div>
+        <div class="arc-card blue"><div class="arc-num" id="arc-rate">0%</div><div class="arc-lbl">🎯 達成率</div></div>
+        <div class="arc-card green"><div class="arc-num" id="arc-days">0</div><div class="arc-lbl">📅 経過日数</div></div>
+        <div class="arc-card amber"><div class="arc-num" id="arc-members">0</div><div class="arc-lbl">👥 参加者</div></div>
+      </div>
+      <div class="ranking-sec"><div class="ranking-title">🏆 投稿数ランキング</div><div id="ranking-list"></div></div>
+    </div>
+  </div>
+  <button class="fab" id="fab-btn" onclick="openModal()">✏️ 今日の報告</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-title">✏️ 今日の投稿を報告</div>
+    <div class="form-group"><label class="form-label">ThreadsのURL</label><input type="text" id="modal-url" class="form-input" placeholder="https://www.threads.net/@xxx/post/xxx"></div>
+    <div class="form-group"><label class="form-label">一言コメント（任意）</label><input type="text" id="modal-comment" class="form-input" placeholder="例：絵文字を減らしてスッキリさせた"></div>
+    <button class="btn-primary btn-full" onclick="submitReport()">🌊 報告完了！</button>
+    <button onclick="closeModal()" style="width:100%;margin-top:10px;padding:12px;background:none;border:none;font-size:14px;color:var(--sub);cursor:pointer;font-family:'Noto Sans JP',sans-serif;">キャンセル</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="page-admin-login" class="page">
+  <div class="admin-login-wrap">
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="font-size:48px;margin-bottom:12px;">🔐</div>
+      <h2 style="font-size:20px;font-weight:900;margin-bottom:6px;">管理画面</h2>
+      <p style="font-size:13px;color:var(--sub);">Makiさん専用ページ</p>
+    </div>
+    <div class="form-card" style="width:100%;max-width:360px;">
+      <div class="form-group"><label class="form-label">パスワード</label><input type="password" id="admin-pw-input" class="form-input" placeholder="パスワードを入力"></div>
+      <button class="btn-primary btn-full" onclick="doAdminLogin()">🌊 ログイン</button>
+      <button onclick="goTo('landing')" style="width:100%;margin-top:10px;padding:12px;background:none;border:none;font-size:13px;color:var(--sub);cursor:pointer;font-family:'Noto Sans JP',sans-serif;">← トップに戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="admin-hdr"><h2>🛠 管理画面</h2><p>5月 Boot Camp · 参加者管理</p></div>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="atab-btn-members" onclick="switchAdminTab('members',this)">👑 参加者</button>
+    <button class="tab-btn" id="atab-btn-atimeline" onclick="switchAdminTab('atimeline',this)">📋 タイムライン</button>
+    <button class="tab-btn" id="atab-btn-amosaic" onclick="switchAdminTab('amosaic',this)">🎨 モザイク</button>
+  </div>
+  <div class="tab-content active" id="atab-members">
+    <div class="admin-stats">
+      <div class="admin-stat"><div class="admin-stat-n" id="adm-total">0</div><div class="admin-stat-l">👥 参加者</div></div>
+      <div class="admin-stat"><div class="admin-stat-n" id="adm-posts">0</div><div class="admin-stat-l">✏️ 総投稿</div></div>
+      <div class="admin-stat"><div class="admin-stat-n" id="adm-today">0</div><div class="admin-stat-l">🔥 今日完了</div></div>
+    </div>
+    <p class="sec-title">👑 参加者一覧・進捗</p>
+    <div class="member-list" id="admin-member-list"></div>
+  </div>
+  <div class="tab-content" id="atab-atimeline"><div id="admin-timeline-posts"></div></div>
+  <div class="tab-content" id="atab-amosaic">
+    <div class="mosaic-wrap">
+      <div class="mosaic-summary"><span id="admin-mosaic-summary">👥 — × 📅 31日 = 🎨 — ピース</span>
+        <div class="mosaic-legend">
+          <span class="leg"><span class="leg-dot" style="background:#F1F5F9"></span>未</span>
+          <span class="leg"><span class="leg-dot" style="background:#BAE6FD"></span>1日</span>
+          <span class="leg"><span class="leg-dot" style="background:#7DD3FC"></span>3日+</span>
+          <span class="leg"><span class="leg-dot" style="background:#38BDF8"></span>7日+</span>
+          <span class="leg"><span class="leg-dot" style="background:#0EA5E9"></span>14日+</span>
+          <span class="leg"><span class="leg-dot" style="background:linear-gradient(135deg,#FCD34D,#F59E0B)"></span>Gold</span>
+        </div>
+      </div>
+      <div class="mosaic-table-wrap"><table class="mosaic-table" id="admin-mosaic-table"></table></div>
+    </div>
+  </div>
+  <div class="admin-nav"><button class="admin-back" onclick="doAdminBack()">← 戻る</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const AVATARS=['🌊','🐚','🪸','🐠','🐋','🦭','🌺','🍋','🫧','🌙','✨','🪐','🦩','🌴','🍃','🫐','🍓','🥥','🌮','🎸','🎹','🎀','💫','🦋'];
+const TODAY=15;
+const ADMIN_PW='maki2025';
+
+var state={
+  currentUser:null,
+  selectedAvatar:'🌊',
+  members:[]
+};
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',function(){
+  buildAvatarGrid();
+  initReveal();
+  var chip=document.getElementById('user-chip');
+  if(chip){
+    chip.addEventListener('dblclick',function(){ goTo('admin-login'); });
+  }
+});
+
+// ── NAV ──
+function goTo(id){
+  var pages=document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='admin') renderAdmin();
+}
+
+function doAdminBack(){
+  if(state.currentUser) goTo('app');
+  else goTo('landing');
+}
+
+// ── REGISTER ──
+function buildAvatarGrid(){
+  var g=document.getElementById('avatar-grid');
+  if(!g) return;
+  AVATARS.forEach(function(a){
+    var b=document.createElement('button');
+    b.className='avatar-btn'+(a===state.selectedAvatar?' selected':'');
+    b.textContent=a;
+    b.onclick=function(){
+      var btns=document.querySelectorAll('.avatar-btn');
+      for(var i=0;i<btns.length;i++) btns[i].classList.remove('selected');
+      b.classList.add('selected');
+      state.selectedAvatar=a;
+    };
+    g.appendChild(b);
+  });
+}
+
+function doRegister(){
+  var name=document.getElementById('input-name').value.trim();
+  var handle=document.getElementById('input-threads').value.trim();
+  if(!name){showToast('名前を入力してください');return;}
+  var m={id:Date.now(),name:name,handle:handle,avatar:state.selectedAvatar,checkins:[],posts:[]};
+  state.members.push(m);
+  state.currentUser=m;
+  document.getElementById('chip-avatar').textContent=m.avatar;
+  document.getElementById('chip-name').textContent=m.name;
+  document.getElementById('hdr-member-count').textContent=state.members.length;
+  updateTodayCount();
+  renderTimeline();
+  updateFab();
+  goTo('app');
+  showToast('🌊 参加登録完了！');
+}
+
+// ── ADMIN LOGIN ──
+function doAdminLogin(){
+  var pw=document.getElementById('admin-pw-input').value;
+  if(pw===ADMIN_PW){
+    document.getElementById('admin-pw-input').value='';
+    goTo('admin');
+    showToast('🛠 管理画面へようこそ！');
+  } else {
+    showToast('パスワードが違います');
+    document.getElementById('admin-pw-input').value='';
+  }
+}
+
+// ── APP ──
+function updateTodayCount(){
+  var cnt=0;
+  state.members.forEach(function(m){ if(m.checkins.indexOf(TODAY)>=0) cnt++; });
+  document.getElementById('hdr-today-count').textContent=cnt;
+}
+
+function updateFab(){
+  var u=state.currentUser;
+  var fab=document.getElementById('fab-btn');
+  if(u && u.checkins.indexOf(TODAY)>=0){
+    fab.className='fab done';fab.textContent='✅ 今日の投稿 完了！';
+  } else {
+    fab.className='fab';fab.textContent='✏️ 今日の報告';
+  }
+}
+
+function switchTab(name,btn){
+  var btns=document.querySelectorAll('#page-app .tab-btn');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('active');
+  var tabs=document.querySelectorAll('#page-app .tab-content');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.remove('active');
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='mosaic') renderMosaic();
+  if(name==='archive') renderArchive();
+  if(name==='timeline') renderTimeline();
+}
+
+// ── TIMELINE ──
+function renderTimeline(){
+  var wrap=document.getElementById('timeline-posts');
+  var all=[];
+  state.members.forEach(function(m){ m.posts.forEach(function(p){ all.push({m:m,p:p}); }); });
+  all.sort(function(a,b){ return b.p.day-a.p.day; });
+  if(!all.length){
+    wrap.innerHTML='<div class="empty-state"><div class="empty-icon">🌱</div><h3>まだ報告がありません</h3><p>右下の「今日の報告」ボタンから<br>最初の投稿を報告しよう！</p></div>';
+    return;
+  }
+  var html='';
+  all.forEach(function(item,i){
+    var m=item.m,p=item.p;
+    html+='<div class="timeline-post">';
+    html+='<div class="post-header"><span class="post-avatar">'+m.avatar+'</span>';
+    html+='<div style="flex:1"><div class="post-name">'+m.name+(m.handle?' @'+m.handle:'')+'</div>';
+    html+='<div class="post-meta">5月'+p.day+'日</div></div>';
+    html+='<span class="post-done-badge">✓ 投稿しました</span></div>';
+    html+='<a class="post-url" href="'+p.url+'" target="_blank" rel="noopener">🔗 '+p.url+'</a>';
+    if(p.comment) html+='<div class="post-comment">'+p.comment+'</div>';
+    html+='<div class="post-reactions">';
+    html+='<button class="react-btn" onclick="doReact('+i+',\'fire\',this)">🔥 '+p.r.fire+'</button>';
+    html+='<button class="react-btn" onclick="doReact('+i+',\'muscle\',this)">💪 '+p.r.muscle+'</button>';
+    html+='<button class="react-btn" onclick="doReact('+i+',\'eyes\',this)">👀 '+p.r.eyes+'</button>';
+    html+='<button class="react-btn" onclick="doReact('+i+',\'star\',this)">⭐ '+p.r.star+'</button>';
+    html+='</div></div>';
+  });
+  wrap.innerHTML=html;
+}
+
+function doReact(idx,type,btn){
+  var all=[];
+  state.members.forEach(function(m){ m.posts.forEach(function(p){ all.push(p); }); });
+  all.sort(function(a,b){ return b.day-a.day; });
+  if(all[idx]){ all[idx].r[type]++; }
+  btn.classList.add('reacted');
+  var labels={fire:'🔥',muscle:'💪',eyes:'👀',star:'⭐'};
+  btn.textContent=labels[type]+' '+all[idx].r[type];
+}
+
+// ── MODAL ──
+function openModal(){
+  if(state.currentUser && state.currentUser.checkins.indexOf(TODAY)>=0){
+    showToast('今日はもう完了しています！');return;
+  }
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+function submitReport(){
+  var url=document.getElementById('modal-url').value.trim();
+  var comment=document.getElementById('modal-comment').value.trim();
+  if(!url){showToast('URLを入力してください');return;}
+  var u=state.currentUser;
+  if(u.checkins.indexOf(TODAY)<0) u.checkins.push(TODAY);
+  u.posts.unshift({day:TODAY,url:url,comment:comment,r:{fire:0,muscle:0,eyes:0,star:0}});
+  closeModal();
+  document.getElementById('modal-url').value='';
+  document.getElementById('modal-comment').value='';
+  updateTodayCount();updateFab();renderTimeline();
+  showToast('🎉 投稿を報告しました！');
+}
+
+// ── MOSAIC ──
+function buildMosaicTable(tableId,members){
+  var table=document.getElementById(tableId);
+  table.innerHTML='';
+  if(!members.length){
+    table.innerHTML='<tr><td style="padding:24px;font-size:13px;color:var(--sub)">まだ参加者がいません</td></tr>';
+    return;
+  }
+  var hr=document.createElement('tr');
+  var empty1=document.createElement('td');
+  var empty2=document.createElement('td');
+  hr.appendChild(empty1);hr.appendChild(empty2);
+  for(var d=1;d<=31;d++){
+    var td=document.createElement('td');
+    td.className='date-hdr';
+    td.textContent=d<10?'0'+d:String(d);
+    hr.appendChild(td);
+  }
+  table.appendChild(hr);
+  members.forEach(function(m){
+    var tr=document.createElement('tr');
+    var avTd=document.createElement('td');avTd.className='m-avatar-cell';avTd.textContent=m.avatar;
+    var nmTd=document.createElement('td');nmTd.className='m-name';nmTd.textContent=m.name;
+    tr.appendChild(avTd);tr.appendChild(nmTd);
+    for(var d=1;d<=31;d++){
+      var td=document.createElement('td');
+      var div=document.createElement('div');div.className='m-cell';
+      if(d>TODAY){
+        div.classList.add('future');
+      } else if(m.checkins.indexOf(d)>=0){
+        var s=0;
+        for(var x=d;x>=1;x--){ if(m.checkins.indexOf(x)>=0) s++; else break; }
+        if(s>=14) div.classList.add('c-gold');
+        else if(s>=7) div.classList.add('c14');
+        else if(s>=3) div.classList.add('c7');
+        else div.classList.add('c1');
+      }
+      if(d===TODAY) div.classList.add('today-cell');
+      td.appendChild(div);tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  });
+}
+
+function renderMosaic(){
+  document.getElementById('mosaic-summary-text').textContent='👥 '+state.members.length+'人 × 📅 31日 = 🎨 '+(state.members.length*31)+'ピース';
+  buildMosaicTable('mosaic-table',state.members);
+}
+
+// ── ARCHIVE ──
+function renderArchive(){
+  var members=state.members;
+  if(!members.length){
+    document.getElementById('arc-streak').textContent='0';
+    document.getElementById('arc-rate').textContent='0%';
+    document.getElementById('arc-days').textContent=TODAY;
+    document.getElementById('arc-members').textContent='0';
+    document.getElementById('ranking-list').innerHTML='<p style="text-align:center;color:var(--sub);font-size:13px;padding:20px;">まだ参加者がいません</p>';
+    return;
+  }
+  var u=state.currentUser||members[0];
+  var myStreak=0;
+  for(var d=TODAY;d>=1;d--){ if(u.checkins.indexOf(d)>=0) myStreak++; else break; }
+  var totalPosts=0;
+  members.forEach(function(m){ totalPosts+=m.checkins.length; });
+  var rate=Math.round((totalPosts/(TODAY*members.length))*100);
+  document.getElementById('arc-streak').textContent=myStreak;
+  document.getElementById('arc-rate').textContent=rate+'%';
+  document.getElementById('arc-days').textContent=TODAY;
+  document.getElementById('arc-members').textContent=members.length;
+  var sorted=members.slice().sort(function(a,b){ return b.checkins.length-a.checkins.length; });
+  var html=sorted.map(function(m,i){
+    var cls=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+    return '<div class="rank-row"><div class="rank-num '+cls+'">'+(i+1)+'</div><span class="rank-avatar">'+m.avatar+'</span><span class="rank-name">'+m.name+'</span><span class="rank-count">'+m.checkins.length+'</span></div>';
+  }).join('');
+  document.getElementById('ranking-list').innerHTML=html;
+}
+
+// ── ADMIN ──
+function renderAdmin(){
+  var members=state.members;
+  var totalPosts=0;
+  members.forEach(function(m){ totalPosts+=m.checkins.length; });
+  var todayDone=0;
+  members.forEach(function(m){ if(m.checkins.indexOf(TODAY)>=0) todayDone++; });
+  document.getElementById('adm-total').textContent=members.length;
+  document.getElementById('adm-posts').textContent=totalPosts;
+  document.getElementById('adm-today').textContent=todayDone;
+
+  var sorted=members.slice().sort(function(a,b){ return b.checkins.length-a.checkins.length; });
+  var list=document.getElementById('admin-member-list');
+  list.innerHTML='';
+  sorted.forEach(function(m,i){
+    var pct=TODAY>0?Math.round((m.checkins.length/TODAY)*100):0;
+    var streak=0;
+    for(var d=TODAY;d>=1;d--){ if(m.checkins.indexOf(d)>=0) streak++; else break; }
+    var mini='';
+    for(var d=1;d<=Math.min(TODAY,20);d++){
+      mini+='<div class="m-mini-t'+(m.checkins.indexOf(d)>=0?' on':'')+'"></div>';
+    }
+    var row=document.createElement('div');row.className='member-row';
+    row.innerHTML='<div class="m-rank">'+(i+1)+'</div><div class="m-av">'+m.avatar+'</div>'
+      +'<div class="m-info"><div class="m-nm">'+m.name+'</div><div class="m-hd">'+(m.handle?'@'+m.handle:'—')+'</div>'
+      +'<div class="m-mini">'+mini+'</div>'
+      +'<div class="m-bar-wrap"><div class="m-bar" style="width:'+pct+'%"></div></div></div>'
+      +'<div class="m-prog"><div class="m-prog-n">'+m.checkins.length+'</div><div class="m-prog-l">投稿 / '+TODAY+'日</div>'
+      +'<div style="font-size:10px;color:var(--sub);margin-top:2px;">🔥 '+streak+'連続</div></div>';
+    list.appendChild(row);
+  });
+}
+
+function switchAdminTab(name,btn){
+  var btns=document.querySelectorAll('#page-admin .tab-btn');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('active');
+  var tabs=document.querySelectorAll('#page-admin .tab-content');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.remove('active');
+  btn.classList.add('active');
+  document.getElementById('atab-'+name).classList.add('active');
+  if(name==='atimeline') renderAdminTimeline();
+  if(name==='amosaic') renderAdminMosaic();
+}
+
+function renderAdminTimeline(){
+  var wrap=document.getElementById('admin-timeline-posts');
+  var all=[];
+  state.members.forEach(function(m){ m.posts.forEach(function(p){ all.push({m:m,p:p}); }); });
+  all.sort(function(a,b){ return b.p.day-a.p.day; });
+  if(!all.length){
+    wrap.innerHTML='<div class="empty-state"><div class="empty-icon">🌱</div><h3>まだ投稿がありません</h3><p>参加者の投稿を待ちましょう！</p></div>';
+    return;
+  }
+  var html='';
+  all.forEach(function(item){
+    var m=item.m,p=item.p;
+    html+='<div class="timeline-post">';
+    html+='<div class="post-header"><span class="post-avatar">'+m.avatar+'</span>';
+    html+='<div style="flex:1"><div class="post-name">'+m.name+(m.handle?' @'+m.handle:'')+'</div>';
+    html+='<div class="post-meta">5月'+p.day+'日</div></div>';
+    html+='<span class="post-done-badge">✓ 投稿しました</span></div>';
+    html+='<a class="post-url" href="'+p.url+'" target="_blank" rel="noopener">🔗 '+p.url+'</a>';
+    if(p.comment) html+='<div class="post-comment">'+p.comment+'</div>';
+    html+='<div class="post-reactions"><button class="react-btn">🔥 '+p.r.fire+'</button><button class="react-btn">💪 '+p.r.muscle+'</button><button class="react-btn">👀 '+p.r.eyes+'</button><button class="react-btn">⭐ '+p.r.star+'</button></div>';
+    html+='</div>';
+  });
+  wrap.innerHTML=html;
+}
+
+function renderAdminMosaic(){
+  document.getElementById('admin-mosaic-summary').textContent='👥 '+state.members.length+'人 × 📅 31日 = 🎨 '+(state.members.length*31)+'ピース';
+  buildMosaicTable('admin-mosaic-table',state.members);
+}
+
+// ── TOAST ──
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); },2500);
+}
+
+// ── SCROLL ANIMATIONS ──
+function initReveal(){
+  if(!window.IntersectionObserver) return;
+  var revealObs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('visible');revealObs.unobserve(e.target); }
+    });
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ revealObs.observe(el); });
+
+  var numObs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('num-visible');numObs.unobserve(e.target); }
+    });
+  },{threshold:0.5});
+  document.querySelectorAll('.sec-num').forEach(function(el){ numObs.observe(el); });
+
+  var liObs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.querySelectorAll('li').forEach(function(li){ li.classList.add('li-visible'); });
+        liObs.unobserve(e.target);
+      }
+    });
+  },{threshold:0.2});
+  document.querySelectorAll('.feat-list').forEach(function(el){ liObs.observe(el); });
+}
+</script>
+</body>
+</html>
